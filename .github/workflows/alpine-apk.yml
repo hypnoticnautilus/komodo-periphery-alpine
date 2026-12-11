@@ -106,7 +106,7 @@ jobs:
             -v "$PWD/dist":/dist \
             alpine:latest sh -c '
               set -e
-              apk add --no-cache --allow-untrusted /dist/*/x86_64/*.apk
+              apk add --no-cache --allow-untrusted /dist/x86_64/*.apk
               periphery --version
               test -x /etc/init.d/komodo-periphery
               test -f /etc/conf.d/komodo-periphery
