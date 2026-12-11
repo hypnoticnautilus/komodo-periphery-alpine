@@ -87,8 +87,10 @@ jobs:
 
               mkdir -p /home/builder/.abuild
               if [ -n "$ABUILD_PRIVATE_KEY" ] && [ -n "$ABUILD_KEY_NAME" ]; then
+                apk add --no-cache openssl
                 printf "%s\n" "$ABUILD_PRIVATE_KEY" > "/home/builder/.abuild/${ABUILD_KEY_NAME}"
                 chmod 600 "/home/builder/.abuild/${ABUILD_KEY_NAME}"
+                openssl rsa -in "/home/builder/.abuild/${ABUILD_KEY_NAME}" -pubout -out "/home/builder/.abuild/${ABUILD_KEY_NAME}.pub"
                 echo "PACKAGER_PRIVKEY=\"/home/builder/.abuild/${ABUILD_KEY_NAME}\"" > /home/builder/.abuild/abuild.conf
               else
                 su - builder -c "abuild-keygen -a -n"
