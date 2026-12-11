@@ -1,0 +1,26 @@
+# Maintainer: Komodo Maintainers <maintainers@komo.do>
+pkgname=komodo-periphery
+pkgver=${PKGVER:-0.0.0}
+pkgrel=0
+pkgdesc="Komodo Periphery agent"
+url="https://komo.do"
+arch="x86_64"
+license="GPL-3.0-or-later"
+subpackages="$pkgname-openrc"
+source="
+	periphery
+	komodo-periphery.initd
+	komodo-periphery.confd
+"
+options="!check !strip"
+
+package() {
+	install -Dm755 "$srcdir/periphery" "$pkgdir/usr/bin/periphery"
+}
+
+openrc() {
+	pkgdesc="OpenRC init scripts for $pkgname"
+	depends="$pkgname openrc"
+	install -Dm755 "$srcdir/komodo-periphery.initd" "$subpkgdir/etc/init.d/komodo-periphery"
+	install -Dm644 "$srcdir/komodo-periphery.confd" "$subpkgdir/etc/conf.d/komodo-periphery"
+}

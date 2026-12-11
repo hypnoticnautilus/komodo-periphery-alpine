@@ -1,0 +1,5 @@
+# Configuration for /etc/init.d/komodo-periphery
+
+# Additional arguments passed to /usr/bin/periphery
+# PERIPHERY_ARGS="--config-path /etc/komodo/periphery.config.toml"
+PERIPHERY_ARGS=""

@@ -1,0 +1,123 @@
+name: Alpine APK (x86_64-linux-musl)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Upstream moghtech/komodo tag to build (e.g. v2.3.4)'
+        required: true
+        type: string
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-periphery-apk:
+    name: Build komodo-periphery APK (x86_64)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout packaging repo
+        uses: actions/checkout@v4
+
+      - name: Checkout upstream moghtech/komodo
+        uses: actions/checkout@v4
+        with:
+          repository: moghtech/komodo
+          ref: ${{ inputs.tag }}
+          path: src
+
+      - name: Determine package version
+        id: version
+        run: |
+          RAW_VER="${{ inputs.tag }}"
+          RAW_VER="${RAW_VER#v}"
+          PKGVER="${RAW_VER%%-*}"
+          echo "pkgver=${PKGVER}" >> "$GITHUB_OUTPUT"
+          echo "raw_ver=${RAW_VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Cargo registry and target
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src/target
+          key: alpine-x86_64-musl-${{ hashFiles('src/Cargo.lock') }}
+          restore-keys: |
+            alpine-x86_64-musl-
+
+      - name: Build periphery in rust:alpine
+        run: |
+          docker run --rm \
+            -v "$PWD/src":/work \
+            -v "$HOME/.cargo":/cargo-cache \
+            -e CARGO_HOME=/cargo-cache \
+            -w /work \
+            rust:alpine sh -c "
+              apk add --no-cache musl-dev pkgconfig openssl-dev openssl-libs-static cmake &&
+              cargo build -p komodo_periphery --release &&
+              strip target/release/periphery
+            "
+
+      - name: Package .apk with abuild
+        env:
+          ABUILD_PRIVATE_KEY: ${{ secrets.ABUILD_PRIVATE_KEY }}
+          ABUILD_KEY_NAME: ${{ secrets.ABUILD_KEY_NAME }}
+          PKGVER: ${{ steps.version.outputs.pkgver }}
+        run: |
+          mkdir -p dist packaging/alpine/work
+          cp src/target/release/periphery packaging/alpine/work/
+          cp packaging/alpine/APKBUILD packaging/alpine/work/
+          cp packaging/alpine/komodo-periphery.initd packaging/alpine/work/
+          cp packaging/alpine/komodo-periphery.confd packaging/alpine/work/
+
+          docker run --rm \
+            -v "$PWD/packaging/alpine/work":/work \
+            -v "$PWD/dist":/dist \
+            -e PKGVER="$PKGVER" \
+            -e ABUILD_PRIVATE_KEY="$ABUILD_PRIVATE_KEY" \
+            -e ABUILD_KEY_NAME="$ABUILD_KEY_NAME" \
+            alpine:latest sh -c '
+              set -e
+              apk add --no-cache abuild
+              adduser -D builder
+              addgroup builder abuild
+              chown -R builder:abuild /work /dist
+
+              mkdir -p /home/builder/.abuild
+              if [ -n "$ABUILD_PRIVATE_KEY" ] && [ -n "$ABUILD_KEY_NAME" ]; then
+                printf "%s\n" "$ABUILD_PRIVATE_KEY" > "/home/builder/.abuild/${ABUILD_KEY_NAME}"
+                chmod 600 "/home/builder/.abuild/${ABUILD_KEY_NAME}"
+                echo "PACKAGER_PRIVKEY=\"/home/builder/.abuild/${ABUILD_KEY_NAME}\"" > /home/builder/.abuild/abuild.conf
+              else
+                su - builder -c "abuild-keygen -a -n"
+              fi
+              chown -R builder:abuild /home/builder/.abuild
+
+              su - builder -c "cd /work && PKGVER=$PKGVER abuild checksum && PKGVER=$PKGVER REPODEST=/dist abuild -r -d" || true
+            '
+
+      - name: Verify .apk installation in clean Alpine container
+        run: |
+          docker run --rm \
+            -v "$PWD/dist":/dist \
+            alpine:latest sh -c '
+              set -e
+              apk add --no-cache --allow-untrusted /dist/*/x86_64/*.apk
+              periphery --version
+              test -x /etc/init.d/komodo-periphery
+              test -f /etc/conf.d/komodo-periphery
+            '
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: komodo-periphery-alpine-x86_64-${{ inputs.tag }}
+          path: dist/**/x86_64/*.apk
+
+      - name: Publish to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          files: dist/**/x86_64/*.apk

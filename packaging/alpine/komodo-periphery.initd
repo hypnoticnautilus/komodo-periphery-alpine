@@ -1,0 +1,19 @@
+#!/sbin/openrc-run
+
+name="komodo-periphery"
+description="Komodo Periphery agent"
+command="/usr/bin/periphery"
+command_args="${PERIPHERY_ARGS:-}"
+command_background="yes"
+pidfile="/run/${RC_SVCNAME}.pid"
+output_log="/var/log/komodo/periphery.log"
+error_log="/var/log/komodo/periphery.err"
+
+depend() {
+	need net
+	after firewall docker
+}
+
+start_pre() {
+	checkpath --directory --mode 0755 /var/log/komodo
+}
