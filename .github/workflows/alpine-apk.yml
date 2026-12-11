@@ -11,6 +11,9 @@ on:
 env:
   CARGO_TERM_COLOR: always
 
+permissions:
+  contents: write
+
 jobs:
   build-periphery-apk:
     name: Build komodo-periphery APK (x86_64)
