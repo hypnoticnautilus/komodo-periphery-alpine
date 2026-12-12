@@ -4,10 +4,11 @@ Alpine Linux (`x86_64-linux-musl`) `.apk` packages and OpenRC service scripts fo
 
 ## Packages
 
-Each release provides two `.apk` packages for `x86_64`:
+Each release provides:
 
-- `komodo-periphery` — installs `/usr/bin/periphery`
-- `komodo-periphery-openrc` — installs `/etc/init.d/komodo-periphery` and `/etc/conf.d/komodo-periphery`
+- `komodo-periphery-<version>-r0.apk` — installs `/usr/bin/periphery`
+- `komodo-periphery-openrc-<version>-r0.apk` — installs `/etc/init.d/komodo-periphery` and `/etc/conf.d/komodo-periphery`
+- `komodo-periphery-x86_64-linux-musl` — standalone binary if you prefer not to install via `apk`
 
 ## Installing from Releases
 
@@ -27,6 +28,15 @@ Each release provides two `.apk` packages for `x86_64`:
    rc-update add komodo-periphery default
    rc-service komodo-periphery start
    ```
+
+### Standalone Binary
+
+If you don't want to install from `.apk`, download `komodo-periphery-x86_64-linux-musl` from the [Releases](https://github.com/hypnoticnautilus/komodo-periphery-alpine/releases) page, make it executable, and run it directly:
+
+```sh
+chmod +x komodo-periphery-x86_64-linux-musl
+./komodo-periphery-x86_64-linux-musl
+```
 
 ## Building a New Release
 
