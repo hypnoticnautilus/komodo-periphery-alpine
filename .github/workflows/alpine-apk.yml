@@ -115,14 +115,21 @@ jobs:
               test -f /etc/conf.d/komodo-periphery
             '
 
-      - name: Upload APK artifacts
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: komodo-periphery-alpine-x86_64-${{ inputs.tag }}
-          path: dist/**/x86_64/*.apk
+          path: |
+            dist/**/x86_64/*.apk
+            src/target/release/periphery
+
+      - name: Prepare release binary
+        run: cp src/target/release/periphery dist/komodo-periphery-x86_64-linux-musl
 
       - name: Publish to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
-          files: dist/**/x86_64/*.apk
+          files: |
+            dist/**/x86_64/*.apk
+            dist/komodo-periphery-x86_64-linux-musl
