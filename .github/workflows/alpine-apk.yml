@@ -126,7 +126,7 @@ jobs:
             src/target/release/periphery
 
       - name: Prepare release binary
-        run: cp src/target/release/periphery dist/komodo-periphery-x86_64-linux-musl
+        run: cp src/target/release/periphery komodo-periphery-x86_64-linux-musl
 
       - name: Publish to GitHub Release
         uses: softprops/action-gh-release@v2
@@ -137,4 +137,4 @@ jobs:
           files: |
             dist/**/x86_64/*.apk
             dist/*.pub
-            dist/komodo-periphery-x86_64-linux-musl
+            komodo-periphery-x86_64-linux-musl
