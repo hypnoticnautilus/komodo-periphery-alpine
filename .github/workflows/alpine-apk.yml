@@ -101,6 +101,7 @@ jobs:
               chown -R builder:abuild /home/builder/.abuild
 
               su - builder -c "cd /work && PKGVER=$PKGVER abuild checksum && PKGVER=$PKGVER REPODEST=/dist abuild -r -d" || true
+              cp /home/builder/.abuild/*.pub /dist/
             '
 
       - name: Verify .apk installation in clean Alpine container
@@ -121,6 +122,7 @@ jobs:
           name: komodo-periphery-alpine-x86_64-${{ inputs.tag }}
           path: |
             dist/**/x86_64/*.apk
+            dist/*.pub
             src/target/release/periphery
 
       - name: Prepare release binary
@@ -134,4 +136,5 @@ jobs:
             Alpine (`x86_64-linux-musl`) build of Komodo Periphery for [${{ inputs.tag }}](https://github.com/moghtech/komodo/releases/tag/${{ inputs.tag }}).
           files: |
             dist/**/x86_64/*.apk
+            dist/*.pub
             dist/komodo-periphery-x86_64-linux-musl
