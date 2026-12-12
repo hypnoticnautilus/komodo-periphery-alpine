@@ -130,6 +130,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
+          body: |
+            Alpine (`x86_64-linux-musl`) build of Komodo Periphery for [${{ inputs.tag }}](https://github.com/moghtech/komodo/releases/tag/${{ inputs.tag }}).
           files: |
             dist/**/x86_64/*.apk
             dist/komodo-periphery-x86_64-linux-musl
