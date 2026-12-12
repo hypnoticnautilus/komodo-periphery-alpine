@@ -9,6 +9,7 @@ Each release provides:
 - `komodo-periphery-<version>-r0.apk` — installs `/usr/bin/periphery`
 - `komodo-periphery-openrc-<version>-r0.apk` — installs `/etc/init.d/komodo-periphery` and `/etc/conf.d/komodo-periphery`
 - `komodo-periphery-x86_64-linux-musl` — standalone binary if you prefer not to install via `apk`
+- `*.rsa.pub` — `abuild` public signing key (place in `/etc/apk/keys/` to verify `.apk` signatures)
 
 ## Installing from Releases
 
