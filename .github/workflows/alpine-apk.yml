@@ -51,14 +51,18 @@ jobs:
             alpine-x86_64-musl-
 
       - name: Build periphery in rust:alpine
+        env:
+          PKGVER: ${{ steps.version.outputs.pkgver }}
         run: |
           docker run --rm \
             -v "$PWD/src":/work \
             -v "$HOME/.cargo":/cargo-cache \
             -e CARGO_HOME=/cargo-cache \
+            -e PKGVER="$PKGVER" \
             -w /work \
             rust:alpine sh -c "
               apk add --no-cache musl-dev pkgconfig openssl-dev openssl-libs-static cmake &&
+              sed -i \"s/^version = \\\"0.0.0\\\"/version = \\\"${PKGVER}\\\"/\" Cargo.toml &&
               cargo build -p komodo_periphery --release &&
               strip target/release/periphery
             "
