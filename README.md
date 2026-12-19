@@ -1,5 +1,8 @@
 # komodo-periphery-alpine
 
+> [!WARNING]
+> **This repository is no longer maintained.** Please use [nano9g/komodo-alpine](https://github.com/nano9g/komodo-alpine) instead, or feel free to fork this project if you wish to maintain it yourself.
+
 Alpine Linux (`x86_64-linux-musl`) `.apk` packages and OpenRC service scripts for the [Komodo](https://github.com/moghtech/komodo) Periphery agent.
 
 ## Packages
